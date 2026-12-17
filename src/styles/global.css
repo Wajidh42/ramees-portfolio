@@ -403,9 +403,42 @@ dialog.viewer::backdrop {
   cursor: pointer;
 }
 
+.viewer-btn:focus {
+  outline: none;
+}
+
 .viewer-btn:focus-visible,
 .viewer-btn:active {
   color: var(--color-accent);
+}
+
+.viewer-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.viewer-btn.is-icon {
+  width: 2.75rem;
+  padding: 0;
+}
+
+.viewer-icon {
+  display: none;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+.viewer-btn.is-icon .viewer-icon.is-idle {
+  display: block;
+}
+
+.viewer-btn.is-icon[aria-pressed='true'] .viewer-icon.is-idle {
+  display: none;
+}
+
+.viewer-btn.is-icon[aria-pressed='true'] .viewer-icon.is-active {
+  display: block;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -471,19 +504,12 @@ button {
 }
 
 
-dialog.showreel-dialog {
-  width: min(60rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-paper);
-}
-
-dialog.showreel-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.82);
-}
-
-dialog.showreel-dialog .dialog-frame {
-  aspect-ratio: 16 / 9;
+.viewer-shell:fullscreen,
+.viewer-shell:-webkit-full-screen {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: #000;
 }

@@ -2,7 +2,6 @@ import { site, type SiteProfile } from '../data/site';
 import {
   aspectRatio,
   categoryIds,
-  showreelMedia,
   toneFor,
   works,
   type Aspect,
@@ -254,7 +253,7 @@ function mapShowreel(doc: SanitySettings | null): ShowreelMedia {
       poster: muxPoster(playbackId, 1) ?? undefined,
     };
   }
-  return showreelMedia;
+  return { title: 'Showreel' };
 }
 
 function mockContent(): PortfolioContent {
@@ -262,7 +261,7 @@ function mockContent(): PortfolioContent {
     source: 'mock',
     site: { ...site },
     works,
-    showreel: showreelMedia,
+    showreel: { title: 'Showreel' },
   };
 }
 

@@ -4,7 +4,6 @@ import {
   isReel,
   photoFallback,
   photoSrc,
-  showreelMedia,
   stillCount,
   videoSrc,
   works,
@@ -12,7 +11,7 @@ import {
   type ViewerCatalog,
   type WorkItem,
 } from '../data/work';
-import { muxStreamUrl } from '../lib/playback';
+import { isPlaybackId, muxStreamUrl } from '../lib/playback';
 
 type Mode = 'showreel' | 'video' | 'reel' | 'photo';
 
@@ -44,16 +43,34 @@ interface StreamHandle {
   destroy: () => void;
 }
 
+interface WebkitVideo extends HTMLVideoElement {
+  webkitEnterFullscreen?: () => void;
+  webkitExitFullscreen?: () => void;
+  webkitDisplayingFullscreen?: boolean;
+}
+
+interface WebkitDocument extends Document {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => void;
+}
+
+function emptyShowreel(): ShowreelMedia {
+  return { title: 'Showreel' };
+}
+
 function readCatalog(): { items: WorkItem[]; showreel: ShowreelMedia } {
   const node = document.getElementById('portfolio-catalog');
-  if (!node?.textContent) return { items: works, showreel: showreelMedia };
+  if (!node?.textContent) return { items: works, showreel: emptyShowreel() };
   try {
     const parsed = JSON.parse(node.textContent) as ViewerCatalog;
     const items = Array.isArray(parsed.items) && parsed.items.length > 0 ? parsed.items : works;
-    const showreel = parsed.showreel?.playbackId || parsed.showreel?.src ? parsed.showreel : showreelMedia;
+    const playbackId = parsed.showreel?.playbackId?.trim();
+    const showreel = isPlaybackId(playbackId)
+      ? { title: parsed.showreel?.title || 'Showreel', playbackId, poster: parsed.showreel?.poster }
+      : emptyShowreel();
     return { items, showreel };
   } catch {
-    return { items: works, showreel: showreelMedia };
+    return { items: works, showreel: emptyShowreel() };
   }
 }
 
@@ -97,6 +114,7 @@ export function initViewer() {
   if (!dialog || dialog.dataset.ready === 'true') return;
   const viewer = dialog;
   viewer.dataset.ready = 'true';
+  void import('hls.js');
 
   const titleEl = required(viewer.querySelector<HTMLElement>('[data-viewer-title]'));
   const metaEl = required(viewer.querySelector<HTMLElement>('[data-viewer-meta]'));
@@ -107,6 +125,7 @@ export function initViewer() {
   const statusEl = required(viewer.querySelector<HTMLElement>('[data-status]'));
   const playBtn = required(viewer.querySelector<HTMLButtonElement>('[data-play]'));
   const muteBtn = required(viewer.querySelector<HTMLButtonElement>('[data-mute]'));
+  const fullscreenBtn = required(viewer.querySelector<HTMLButtonElement>('[data-fullscreen]'));
   const timeline = required(viewer.querySelector<HTMLInputElement>('[data-timeline]'));
   const elapsedEl = required(viewer.querySelector<HTMLElement>('[data-elapsed]'));
   const durationEl = required(viewer.querySelector<HTMLElement>('[data-duration]'));
@@ -123,7 +142,7 @@ export function initViewer() {
   let viewToken = 0;
   let state: ViewerState | null = null;
   let opener: HTMLElement | null = null;
-  let preferMuted = true;
+  let preferMuted = false;
   let playToken = 0;
   let scrubbing = false;
   let locked = false;
@@ -220,15 +239,15 @@ export function initViewer() {
   function syncPlay() {
     const video = currentVideo();
     const paused = !video || video.paused || video.ended;
-    playBtn.textContent = paused ? 'Play' : 'Pause';
     playBtn.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+    playBtn.setAttribute('aria-pressed', paused ? 'false' : 'true');
   }
 
   function syncMute() {
     const video = currentVideo();
     const muted = video ? video.muted : preferMuted;
-    muteBtn.textContent = muted ? 'Unmute' : 'Mute';
     muteBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
   }
 
   function syncTimeline() {
@@ -275,6 +294,12 @@ export function initViewer() {
     video.addEventListener('error', () => {
       if (relevant()) showStatus('Playback unavailable.');
     });
+    video.addEventListener('webkitbeginfullscreen', () => {
+      if (relevant()) syncFullscreen();
+    });
+    video.addEventListener('webkitendfullscreen', () => {
+      if (relevant()) syncFullscreen();
+    });
     video.addEventListener('loadeddata', () => {
       if (video.dataset.intent === 'play' && relevant() && video.paused) {
         void video.play().catch(() => {
@@ -298,18 +323,16 @@ export function initViewer() {
     return { key: file, file, label: item.title, ratio };
   }
 
-  function showreelClip(): Clip {
-    if (catalog.showreel.playbackId) {
-      return {
-        key: `mux:${catalog.showreel.playbackId}`,
-        playbackId: catalog.showreel.playbackId,
-        poster: catalog.showreel.poster,
-        label: catalog.showreel.title,
-        ratio: 16 / 9,
-      };
-    }
-    const file = catalog.showreel.src || showreelMedia.src || '';
-    return { key: file || 'showreel', file, label: catalog.showreel.title, ratio: 16 / 9 };
+  function showreelClip(): Clip | null {
+    const playbackId = catalog.showreel.playbackId?.trim();
+    if (!isPlaybackId(playbackId)) return null;
+    return {
+      key: `mux:${playbackId}`,
+      playbackId,
+      poster: catalog.showreel.poster,
+      label: catalog.showreel.title || 'Showreel',
+      ratio: 16 / 9,
+    };
   }
 
   function videoFor(clip: Clip): HTMLVideoElement {
@@ -561,11 +584,13 @@ export function initViewer() {
     frame.scrollLeft = 0;
 
     if (state.mode === 'showreel') {
+      const clip = showreelClip();
+      if (!clip) return;
       setChrome('showreel');
       titleEl.textContent = catalog.showreel.title;
       metaEl.textContent = 'Selected work';
       frame.style.backgroundImage = 'linear-gradient(115deg, #141210 0%, #4a3826 48%, #10100f 100%)';
-      presentVideo(showreelClip());
+      presentVideo(clip);
       updateNav();
       return;
     }
@@ -683,7 +708,71 @@ export function initViewer() {
     }
   }
 
+  function fullscreenVideo(): WebkitVideo | null {
+    const video = currentVideo();
+    return video ? (video as WebkitVideo) : null;
+  }
+
+  function fullscreenActive(): boolean {
+    const doc = document as WebkitDocument;
+    return Boolean(document.fullscreenElement || doc.webkitFullscreenElement || fullscreenVideo()?.webkitDisplayingFullscreen);
+  }
+
+  function syncFullscreen() {
+    const on = viewer.open && fullscreenActive();
+    fullscreenBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Fullscreen');
+    fullscreenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function endFullscreen() {
+    const doc = document as WebkitDocument;
+    const video = fullscreenVideo();
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (doc.webkitFullscreenElement) {
+      doc.webkitExitFullscreen?.();
+      return;
+    }
+    if (video?.webkitDisplayingFullscreen) video.webkitExitFullscreen?.();
+  }
+
+  async function enterFullscreen() {
+    const shell = viewer.querySelector<HTMLElement>('.viewer-shell') ?? viewer;
+    const vendor = shell as HTMLElement & { webkitRequestFullscreen?: () => void };
+    try {
+      if (shell.requestFullscreen) {
+        await shell.requestFullscreen();
+        return;
+      }
+      if (vendor.webkitRequestFullscreen) {
+        vendor.webkitRequestFullscreen();
+        return;
+      }
+    } catch {
+      /* Fall through to the video element for mobile browsers. */
+    }
+    const video = fullscreenVideo();
+    if (!video) return;
+    try {
+      if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+        return;
+      }
+      if (video.requestFullscreen) await video.requestFullscreen();
+    } catch {
+      /* Fullscreen is unavailable in this browser. */
+    }
+  }
+
+  function toggleFullscreen() {
+    if (fullscreenActive()) endFullscreen();
+    else void enterFullscreen();
+  }
+
   function open(next: ViewerState, source: HTMLElement | null) {
+    if (next.mode === 'showreel' && !showreelClip()) return;
     state = next;
     opener = source;
     document.querySelector<HTMLDialogElement>('[data-showreel]')?.close();
@@ -716,6 +805,9 @@ export function initViewer() {
   closeBtn.addEventListener('click', () => viewer.close());
   playBtn.addEventListener('click', togglePlay);
   muteBtn.addEventListener('click', toggleMute);
+  fullscreenBtn.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  document.addEventListener('webkitfullscreenchange', syncFullscreen as EventListener);
   prevBtn.addEventListener('click', () => step(-1));
   nextBtn.addEventListener('click', () => step(1));
   zoomBtn.addEventListener('click', toggleZoom);
@@ -742,8 +834,11 @@ export function initViewer() {
   });
 
   viewer.addEventListener('close', () => {
+    endFullscreen();
     releaseMedia();
     state = null;
+    fullscreenBtn.setAttribute('aria-label', 'Fullscreen');
+    fullscreenBtn.setAttribute('aria-pressed', 'false');
     unlockScroll();
     viewer.classList.remove('is-zoomed');
     opener?.focus({ preventScroll: true });
@@ -822,7 +917,7 @@ export function initViewer() {
       if (showreel) {
         event.preventDefault();
         event.stopPropagation();
-        open({ mode: 'showreel' }, showreel);
+        if (showreelClip()) open({ mode: 'showreel' }, showreel);
         return;
       }
       const tile = event.target.closest<HTMLElement>('[data-work-id]');

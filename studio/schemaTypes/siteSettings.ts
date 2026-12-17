@@ -51,7 +51,8 @@ export const siteSettings = defineType({
       name: 'showreel',
       title: 'Showreel',
       type: 'mux.video',
-      description: 'Full reel with sound. Opens from Watch showreel once the asset is Ready and published.',
+      description:
+        'Upload the full reel here. Watch showreel appears on the site only after this Mux asset is Ready and Site settings is published. Leave it empty to hide the button.',
       options: { acceptedMimeTypes: ['video/*'] },
     }),
     defineField({

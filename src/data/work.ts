@@ -689,11 +689,6 @@ export interface ViewerCatalog {
   showreel: ShowreelMedia;
 }
 
-export const showreelMedia: ShowreelMedia = {
-  title: 'Showreel',
-  src: mockVideos[1],
-};
-
 function hashId(id: string): number {
   let hash = 0;
   for (const char of id) hash = (hash * 33 + char.charCodeAt(0)) >>> 0;

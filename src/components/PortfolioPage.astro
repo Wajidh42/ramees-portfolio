@@ -20,7 +20,7 @@ const title =
 ---
 
 <BaseLayout title={title} description={portfolio.site.tagline}>
-  <Hero />
+  <Hero site={portfolio.site} showreel={portfolio.showreel} />
   <WorkShowcase active={active} items={portfolio.works} />
   <ContactFooter site={portfolio.site} />
   <MediaViewer catalog={{ items: portfolio.works, showreel: portfolio.showreel }} />

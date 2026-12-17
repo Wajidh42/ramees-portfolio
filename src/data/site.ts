@@ -10,7 +10,7 @@ export interface SiteProfile {
 
 export const site: SiteProfile = {
   name: 'Ramees AK',
-  tagline: 'Videographer & Video Editor, [City]',
+  tagline: 'Videographer & Video Editor',
   bio: [
     'Videographer and editor based in [City], shaping events, fashion, and brand films.',
     'Booking shoots and edits — message directly and I will get back to you.',
