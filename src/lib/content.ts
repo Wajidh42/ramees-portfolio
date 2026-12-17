@@ -167,6 +167,14 @@ function textOr(value: string | null | undefined, fallback: string): string {
   return trimmed ? trimmed : fallback;
 }
 
+function imageUrl(url: string | null | undefined, width = 1280): string | undefined {
+  const trimmed = url?.trim();
+  if (!trimmed) return undefined;
+  if (!trimmed.includes('cdn.sanity.io')) return trimmed;
+  const base = trimmed.split('?')[0] ?? trimmed;
+  return `${base}?auto=format&q=80&fit=max&w=${width}`;
+}
+
 function mapPhotos(photos: SanityPhoto[] | null | undefined): PhotoFrame[] {
   return (photos ?? [])
     .filter((photo): photo is SanityPhoto & { url: string } => Boolean(photo.url))
@@ -198,7 +206,9 @@ function mapProject(doc: SanityProject): WorkItem | null {
   const secondCategory =
     isCategory(doc.secondCategory) && doc.secondCategory !== doc.category ? doc.secondCategory : undefined;
   const previewAt = typeof doc.previewStart === 'number' ? doc.previewStart : doc.thumbTime ?? 1;
-  const poster = playbackId ? muxPoster(playbackId, previewAt) ?? undefined : first?.src;
+  const cover = imageUrl(doc.coverUrl);
+  const frame = playbackId ? muxPoster(playbackId, previewAt) ?? undefined : undefined;
+  const poster = cover ?? frame ?? imageUrl(first?.src);
 
   return {
     id: doc._id.replace(/^drafts\./, ''),

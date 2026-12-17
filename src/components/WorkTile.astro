@@ -18,6 +18,17 @@ const label = categoryLabels[item.category];
   class="relative overflow-hidden bg-[#141210] shadow-[inset_0_0_0_1px_rgba(244,241,234,0.16)]"
   style={`--ratio: ${ratio}; background-image: ${background};`}
 >
+  {
+    item.poster && (
+      <img
+        src={item.poster}
+        alt=""
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  }
   <button
     type="button"
     data-work-id={item.id}
