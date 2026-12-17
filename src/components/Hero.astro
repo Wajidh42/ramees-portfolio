@@ -1,0 +1,106 @@
+---
+import { site } from '../data/site';
+---
+
+<section class="relative isolate flex min-h-dvh flex-col overflow-hidden" id="top">
+  <img
+    src="/hero.jpg"
+    alt=""
+    class="absolute inset-0 -z-10 h-full w-full object-cover object-[58%_center] md:object-center"
+    width="2400"
+    height="1600"
+  />
+  <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+
+  <header class="relative flex items-center justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-6">
+    <a
+      href="/"
+      data-home
+      class="inline-flex min-h-11 items-center text-[0.72rem] font-medium tracking-[0.16em] text-white"
+    >
+      {site.name.toUpperCase()}
+    </a>
+    <nav class="flex items-center gap-1 sm:gap-2" aria-label="Page">
+      <a href="#work" class="inline-flex min-h-11 items-center px-2 text-sm text-white/95 hover:text-white">
+        Work
+      </a>
+      <a href="#contact" class="inline-flex min-h-11 items-center px-2 text-sm text-white/95 hover:text-white">
+        Contact
+      </a>
+    </nav>
+  </header>
+
+  <div
+    class="relative mt-auto flex flex-col items-start gap-5 px-5 pt-16 pb-8 sm:px-8 md:flex-row md:items-end md:justify-between md:gap-8 md:px-10 md:pb-10"
+  >
+    <div class="max-w-3xl">
+      <h1
+        class="text-[2.35rem] leading-[0.95] font-medium tracking-[-0.035em] text-white sm:text-5xl md:text-6xl lg:text-[4.25rem]"
+      >
+        {site.name}
+      </h1>
+      <p class="mt-3 text-sm text-white/90 sm:text-[0.95rem]">{site.tagline}</p>
+    </div>
+    <button
+      type="button"
+      data-open-showreel
+      class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/75 bg-black/45 px-4 text-sm text-white backdrop-blur-[2px] transition-colors hover:bg-black/60"
+    >
+      <svg viewBox="0 0 12 12" class="size-2.5 shrink-0" aria-hidden="true">
+        <path d="M2.2 1.1v9.8L10.6 6 2.2 1.1Z" fill="currentColor"></path>
+      </svg>
+      Watch showreel
+    </button>
+  </div>
+</section>
+
+<dialog class="showreel-dialog" data-showreel aria-labelledby="showreel-title">
+  <div class="bg-ink shadow-[inset_0_0_0_1px_rgba(244,241,234,0.16)]">
+    <div class="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
+      <h2 id="showreel-title" class="text-sm font-medium tracking-[0.08em] uppercase">Showreel</h2>
+      <button
+        type="button"
+        data-close-showreel
+        class="inline-flex min-h-11 items-center px-2 text-sm text-paper hover:text-accent"
+      >
+        [Close]
+      </button>
+    </div>
+    <div
+      class="dialog-frame relative bg-[#141210]"
+      style="background-image: linear-gradient(115deg, #141210 0%, #4a3826 48%, #10100f 100%);"
+    >
+      <p class="absolute bottom-4 left-4 text-sm text-paper/80">Full showreel with sound will play here.</p>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .hero-shade {
+    background:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0) 16%),
+      linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.72) 0%,
+        rgba(0, 0, 0, 0.4) 24%,
+        rgba(0, 0, 0, 0.12) 46%,
+        rgba(0, 0, 0, 0) 64%
+      );
+  }
+</style>
+
+<script>
+  const root = document.querySelector('[data-open-showreel]')?.closest('body') ?? document;
+  const openButton = root.querySelector<HTMLButtonElement>('[data-open-showreel]');
+  const dialog = root.querySelector<HTMLDialogElement>('[data-showreel]');
+  const closeButton = root.querySelector<HTMLButtonElement>('[data-close-showreel]');
+
+  if (openButton && dialog && openButton.dataset.bound !== 'true') {
+    openButton.dataset.bound = 'true';
+    openButton.addEventListener('click', () => dialog.showModal());
+    closeButton?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>

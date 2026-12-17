@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactFooter from './ContactFooter.astro';
+import Hero from './Hero.astro';
+import MediaViewer from './MediaViewer.astro';
+import WorkShowcase from './WorkShowcase.astro';
+import { categoryLabels, type TabId } from '../data/work';
+import { loadPortfolio } from '../lib/content';
+
+interface Props {
+  active: TabId;
+}
+
+const { active } = Astro.props;
+const portfolio = await loadPortfolio();
+const title =
+  active === 'selected'
+    ? `${portfolio.site.name} — Videographer & Video Editor`
+    : `${categoryLabels[active]} — ${portfolio.site.name}`;
+---
+
+<BaseLayout title={title} description={portfolio.site.tagline}>
+  <Hero />
+  <WorkShowcase active={active} items={portfolio.works} />
+  <ContactFooter site={portfolio.site} />
+  <MediaViewer catalog={{ items: portfolio.works, showreel: portfolio.showreel }} />
+</BaseLayout>

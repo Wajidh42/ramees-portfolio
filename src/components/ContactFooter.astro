@@ -1,0 +1,41 @@
+---
+import { site, type SiteProfile } from '../data/site';
+
+interface Props {
+  site?: SiteProfile;
+}
+
+const profile = Astro.props.site ?? site;
+
+const links = [
+  { label: 'WhatsApp', href: profile.whatsappHref, external: true },
+  { label: 'Email', href: `mailto:${profile.email}`, external: false },
+  { label: 'Instagram', href: profile.instagramHref, external: true },
+  { label: 'Behance', href: profile.behanceHref, external: true },
+];
+---
+
+<footer id="contact" class="border-t border-line px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
+  <div class="max-w-xl" data-reveal>
+    <p class="text-sm font-medium tracking-[0.14em] text-paper">{profile.name.toUpperCase()}</p>
+    <h2 class="sr-only">Contact</h2>
+    <div class="mt-4 space-y-2 text-sm leading-relaxed text-mute sm:text-base">
+      {profile.bio.map((line) => <p>{line}</p>)}
+    </div>
+    <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-1">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="contact-link inline-flex min-h-11 items-center text-sm text-paper"
+              {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>

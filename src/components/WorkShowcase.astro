@@ -1,0 +1,74 @@
+---
+import WorkTile from './WorkTile.astro';
+import { itemsFor, layoutFor, visibleTabs, works, type TabId, type WorkItem } from '../data/work';
+
+interface Props {
+  active: TabId;
+  items?: WorkItem[];
+}
+
+const { active } = Astro.props;
+const source = Astro.props.items ?? works;
+const shown = visibleTabs(source);
+const current = shown.some((tab) => tab.id === active) ? active : (shown[0]?.id ?? active);
+---
+
+<section id="work" data-work-board>
+  <div class="sticky top-0 z-30 border-b border-line bg-ink/95 backdrop-blur-md">
+    <nav
+      class="tabbar relative flex overflow-x-auto px-2 sm:px-4 lg:px-8"
+      data-tabbar
+      aria-label="Work categories"
+    >
+      <span class="tab-indicator" data-indicator></span>
+      {
+        shown.map((tab) => (
+          <a
+            href={tab.href}
+            data-tab={tab.id}
+            class:list={['tab-link', { 'is-active': tab.id === current }]}
+            aria-current={tab.id === current ? 'page' : undefined}
+          >
+            {tab.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+
+  <div class="px-4 py-4 sm:px-6 sm:py-5 lg:px-10 lg:py-6">
+    <h2 class="sr-only">Work</h2>
+    {
+      shown.map((tab) => {
+        const items = itemsFor(tab.id, source);
+        const layout = layoutFor(tab, items);
+        return (
+          <div
+            class:list={[
+              'panel',
+              layout === 'justified' && 'panel-justified',
+              layout === 'reels' && 'panel-reels',
+              layout === 'cinema' && 'panel-cinema',
+              tab.id === current && 'is-active',
+            ]}
+            data-panel={tab.id}
+            data-pack={layout}
+            data-phone={layout === 'justified' ? tab.phone : 'grid'}
+            inert={tab.id !== current}
+            aria-hidden={tab.id !== current}
+          >
+            {items.map((item) => (
+              <WorkTile item={item} />
+            ))}
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script>
+  import { initWorkBoard } from '../scripts/work-board';
+
+  initWorkBoard();
+</script>

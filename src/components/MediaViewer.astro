@@ -1,0 +1,63 @@
+---
+import type { ViewerCatalog } from '../data/work';
+
+interface Props {
+  catalog?: ViewerCatalog;
+}
+
+const catalog = Astro.props.catalog;
+const catalogJson = catalog ? JSON.stringify(catalog).replace(/</g, '\\u003c') : '';
+---
+
+{catalogJson && <script type="application/json" id="portfolio-catalog" set:html={catalogJson} />}
+
+<dialog class="viewer" data-viewer aria-labelledby="viewer-title">
+  <div class="viewer-shell">
+    <header class="viewer-top">
+      <div class="viewer-heading">
+        <h2 id="viewer-title" class="viewer-title" data-viewer-title>Work</h2>
+        <p class="viewer-meta" data-viewer-meta></p>
+      </div>
+      <div class="viewer-actions">
+        <p class="viewer-counter" data-counter hidden>1 / 1</p>
+        <button type="button" class="viewer-btn" data-zoom hidden aria-pressed="false">Zoom</button>
+        <button type="button" class="viewer-btn" data-viewer-close>Close</button>
+      </div>
+    </header>
+
+    <div class="viewer-stage" data-stage>
+      <button type="button" class="viewer-btn viewer-nav is-prev" data-prev hidden>Prev</button>
+      <div class="viewer-frame" data-frame>
+        <img data-photo alt="" hidden />
+        <p class="viewer-status" data-status hidden>Playback unavailable.</p>
+        <div class="viewer-preload" data-preload></div>
+      </div>
+      <button type="button" class="viewer-btn viewer-nav is-next" data-next hidden>Next</button>
+    </div>
+
+    <div class="viewer-controls" data-controls>
+      <button type="button" class="viewer-btn" data-play>Play</button>
+      <span class="viewer-time" data-elapsed>0:00</span>
+      <input
+        class="viewer-timeline"
+        data-timeline
+        type="range"
+        min="0"
+        max="1000"
+        value="0"
+        step="1"
+        aria-label="Timeline"
+        aria-valuemin="0"
+        aria-valuemax="1000"
+      />
+      <span class="viewer-time" data-duration>0:00</span>
+      <button type="button" class="viewer-btn" data-mute>Unmute</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { initViewer } from '../scripts/viewer';
+
+  initViewer();
+</script>

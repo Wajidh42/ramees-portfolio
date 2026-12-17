@@ -1,0 +1,20 @@
+{
+  "name": "ramees-portfolio-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "start": "sanity start",
+    "build": "sanity build",
+    "deploy": "sanity deploy"
+  },
+  "dependencies": {
+    "@sanity/orderable-document-list": "^3.0.2",
+    "@sanity/vision": "^7.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "sanity-plugin-mux-input": "^6.0.2",
+    "styled-components": "^6.7.0"
+  }
+}

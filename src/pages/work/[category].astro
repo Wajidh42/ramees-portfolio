@@ -1,0 +1,17 @@
+---
+import PortfolioPage from '../../components/PortfolioPage.astro';
+import { categoryIds, type CategoryId } from '../../data/work';
+
+export function getStaticPaths() {
+  return categoryIds.map((category) => ({
+    params: { category },
+  }));
+}
+
+const { category } = Astro.params;
+if (!category || !categoryIds.includes(category as CategoryId)) {
+  throw new Error('Unknown work category');
+}
+---
+
+<PortfolioPage active={category as CategoryId} />
