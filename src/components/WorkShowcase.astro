@@ -58,7 +58,7 @@ const current = shown.some((tab) => tab.id === active) ? active : (shown[0]?.id 
             aria-hidden={tab.id !== current}
           >
             {items.map((item) => (
-              <WorkTile item={item} />
+              <WorkTile item={item} showOverlay={tab.id !== 'selected'} />
             ))}
           </div>
         );

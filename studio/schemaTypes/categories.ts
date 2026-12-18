@@ -1,12 +1,12 @@
 /** Keep these values aligned with `CategoryId` in `src/data/work.ts`. */
 export const categories = [
   { title: 'Reels', value: 'reels' },
-  { title: 'Events', value: 'events' },
-  { title: 'Scripted Ads', value: 'scripted-ads' },
-  { title: 'BTS', value: 'bts' },
   { title: 'Fashion', value: 'fashion' },
+  { title: 'BTS', value: 'bts' },
+  { title: 'Scripted Ads', value: 'scripted-ads' },
   { title: 'Real Estate', value: 'real-estate' },
   { title: 'Photos', value: 'photos' },
+  { title: 'Events', value: 'events' },
   { title: 'Videos', value: 'videos' },
 ] as const;
 

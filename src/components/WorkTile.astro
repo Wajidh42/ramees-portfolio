@@ -3,9 +3,10 @@ import { aspectRatio, categoryLabels, tones, type WorkItem } from '../data/work'
 
 interface Props {
   item: WorkItem;
+  showOverlay?: boolean;
 }
 
-const { item } = Astro.props;
+const { item, showOverlay = true } = Astro.props;
 const ratio = aspectRatio[item.aspect];
 const background = tones[item.tone % tones.length];
 const label = categoryLabels[item.category];
@@ -36,14 +37,20 @@ const label = categoryLabels[item.category];
     aria-label={`${item.mediaType === 'video' ? 'Play' : 'View'} ${item.title}`}
   >
   </button>
-  <p class="absolute top-3 left-3 text-[0.68rem] tracking-[0.14em] text-paper/75 uppercase">
-    {item.mediaType === 'video' ? 'Video' : 'Stills'}
-    <span class="sr-only">, {item.aspect}</span>
-  </p>
-  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pt-10 pb-3">
-    <h3 class="line-clamp-2 text-sm leading-snug font-medium text-paper">{item.title}</h3>
-    <p class="mt-1 text-xs text-paper/75">
-      {label} · {item.detail}
-    </p>
-  </div>
+  {
+    showOverlay && (
+      <>
+        <p class="absolute top-3 left-3 text-[0.68rem] tracking-[0.14em] text-paper/75 uppercase">
+          {item.mediaType === 'video' ? 'Video' : 'Stills'}
+          <span class="sr-only">, {item.aspect}</span>
+        </p>
+        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pt-10 pb-3">
+          <h3 class="line-clamp-2 text-sm leading-snug font-medium text-paper">{item.title}</h3>
+          <p class="mt-1 text-xs text-paper/75">
+            {label} · {item.detail}
+          </p>
+        </div>
+      </>
+    )
+  }
 </article>

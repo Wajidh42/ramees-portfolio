@@ -1,11 +1,11 @@
 export type CategoryId =
   | 'reels'
-  | 'events'
-  | 'scripted-ads'
-  | 'bts'
   | 'fashion'
+  | 'bts'
+  | 'scripted-ads'
   | 'real-estate'
   | 'photos'
+  | 'events'
   | 'videos';
 
 export type TabId = 'selected' | CategoryId;
@@ -56,19 +56,20 @@ export interface WorkTab {
 
 export const categoryLabels: Record<CategoryId, string> = {
   reels: 'Reels',
-  events: 'Events',
-  'scripted-ads': 'Scripted Ads',
-  bts: 'BTS',
   fashion: 'Fashion',
+  bts: 'BTS',
+  'scripted-ads': 'Scripted Ads',
   'real-estate': 'Real Estate',
   photos: 'Photos',
+  events: 'Events',
   videos: 'Videos',
 };
 
 export const tabs: WorkTab[] = [
   { id: 'selected', label: 'Selected', href: '/', layout: 'justified', phone: 'solo-pairs' },
   { id: 'reels', label: 'Reels', href: '/work/reels', layout: 'reels', phone: 'grid' },
-  { id: 'events', label: 'Events', href: '/work/events', layout: 'cinema', phone: 'grid' },
+  { id: 'fashion', label: 'Fashion', href: '/work/fashion', layout: 'justified', phone: 'pairs' },
+  { id: 'bts', label: 'BTS', href: '/work/bts', layout: 'justified', phone: 'pairs' },
   {
     id: 'scripted-ads',
     label: 'Scripted Ads',
@@ -76,8 +77,6 @@ export const tabs: WorkTab[] = [
     layout: 'cinema',
     phone: 'grid',
   },
-  { id: 'bts', label: 'BTS', href: '/work/bts', layout: 'justified', phone: 'pairs' },
-  { id: 'fashion', label: 'Fashion', href: '/work/fashion', layout: 'justified', phone: 'pairs' },
   {
     id: 'real-estate',
     label: 'Real Estate',
@@ -86,6 +85,7 @@ export const tabs: WorkTab[] = [
     phone: 'grid',
   },
   { id: 'photos', label: 'Photos', href: '/work/photos', layout: 'justified', phone: 'pairs' },
+  { id: 'events', label: 'Events', href: '/work/events', layout: 'cinema', phone: 'grid' },
   { id: 'videos', label: 'Videos', href: '/work/videos', layout: 'cinema', phone: 'grid' },
 ];
 
@@ -640,9 +640,9 @@ export function itemsFor(tab: TabId, source: WorkItem[] = works): WorkItem[] {
 
 const uniformAspect: Partial<Record<TabId, Aspect>> = {
   reels: '9:16',
-  events: '16:9',
   'scripted-ads': '16:9',
   'real-estate': '16:9',
+  events: '16:9',
   videos: '16:9',
 };
 
